@@ -250,6 +250,22 @@ export function resolvePlayerAction(
   action: CombatActionType,
   rng: () => number = Math.random
 ): PlayerActionResult {
+  if (enemy.hp <= 0) {
+    return {
+      hero,
+      enemy,
+      damageDealt: 0,
+      healedAmount: 0,
+      isCrit: false,
+      enemyDefeated: false,
+      leveledUp: false,
+      levelsGained: 0,
+      goldEarned: 0,
+      xpEarned: 0,
+      logMessage: `${enemy.name} er allerede besejret.`,
+    };
+  }
+
   const stats = getHeroStats(hero);
   const nextHero: HeroState = { ...hero, defending: false };
   const nextEnemy: ActiveEnemy = { ...enemy };

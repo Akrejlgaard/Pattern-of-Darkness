@@ -195,9 +195,21 @@ export default function App() {
       ...prev,
       studentName: studentName.trim() || prev.studentName || 'Elev 1',
     }));
+    if (enemy.hp <= 0) {
+      const stats = getHeroStats(hero);
+      const healedHero: HeroState = {
+        ...hero,
+        hp: stats.maxHp,
+        mp: hero.maxMp,
+        defending: false,
+      };
+      setHero(healedHero);
+      setEnemy(spawnEnemy(healedHero.level, healedHero.battlesWon));
+      setTurnLocked(false);
+    }
     setPhase('playing');
     setShowDashboard(false);
-  }, [studentName]);
+  }, [studentName, enemy.hp, hero]);
 
   const spawnNextBattle = useCallback(
     (nextHero: HeroState, triggerHooks: boolean = true) => {
@@ -224,7 +236,16 @@ export default function App() {
   // Core turn-based combat handler
   const handleCombatAction = useCallback(
     (action: CombatActionType) => {
-      if (phase !== 'playing' || turnLocked || showShop || activePrompt || showDashboard) return;
+      if (
+        phase !== 'playing' ||
+        turnLocked ||
+        showShop ||
+        activePrompt ||
+        showDashboard ||
+        enemy.hp <= 0
+      ) {
+        return;
+      }
 
       // Check energy before first strike of a new fight? Spend 1 energy when enemy is at full HP and player attacks
       if (enemy.hp === enemy.maxHp && hero.energy <= 0) {
@@ -329,6 +350,7 @@ export default function App() {
         pendingEnemyTimerRef.current = window.setTimeout(() => {
           if (enemy.isBoss) {
             setDefeatedBossName(enemy.name);
+            setShowShop(false);
             setPhase('victory');
             setTurnLocked(false);
           } else {
@@ -751,6 +773,7 @@ export default function App() {
       defending: false,
     };
     setHero(healedHero);
+    setShowShop(false);
     spawnNextBattle(healedHero, false);
     setPhase('playing');
   };
@@ -888,7 +911,11 @@ export default function App() {
           onOpenShop={
             phase === 'paused' || phase === 'victory'
               ? () => {
-                  setPhase('playing');
+                  if (phase === 'victory') {
+                    handleContinueAfterOutcome();
+                  } else {
+                    setPhase('playing');
+                  }
                   setShowShop(true);
                 }
               : undefined

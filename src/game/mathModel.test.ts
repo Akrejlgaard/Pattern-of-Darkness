@@ -123,6 +123,20 @@ test('boss spawns on every 4th fight', () => {
   assert.equal(boss.isBoss, true);
 });
 
+test('already-defeated boss (0 HP) cannot be attacked or farmed again', () => {
+  const hero = createInitialHero();
+  const boss = spawnEnemy(2, 3);
+  boss.hp = 0;
+
+  const res = resolvePlayerAction(hero, boss, 'attack', () => 0.5);
+  assert.equal(res.enemyDefeated, false);
+  assert.equal(res.damageDealt, 0);
+  assert.equal(res.goldEarned, 0);
+  assert.equal(res.xpEarned, 0);
+  assert.equal(res.hero.gold, hero.gold);
+  assert.equal(res.hero.battlesWon, hero.battlesWon);
+});
+
 test('telemetry aggregation and JSON/CSV export-import round-trip cleanly', () => {
   const stats = aggregatePatternStats(DEMO_CLASS_SESSIONS);
   const fomo = stats.find((s) => s.pattern === 'fomo_offer');
