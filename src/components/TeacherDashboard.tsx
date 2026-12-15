@@ -1113,13 +1113,16 @@ export default function TeacherDashboard({
                 </p>
                 <ol className="list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-700">
                   <li>
-                    Kør <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-num">npm run build</code> —
-                    det genererer en statisk <code className="font-mono-num">dist/</code>-mappe med{' '}
-                    <code className="font-mono-num">index.html</code>.
+                    Synkronisér projektet til dit GitHub-repository (workflow-filen{' '}
+                    <code className="rounded bg-slate-100 px-1 py-0.5 font-mono-num">
+                      .github/workflows/deploy-pages.yml
+                    </code>{' '}
+                    følger med automatisk).
                   </li>
                   <li>
-                    Upload indholdet af <code className="font-mono-num">dist/</code> til et GitHub
-                    repository og slå <strong>Settings → Pages → Deploy from branch</strong> til.
+                    Gå til <strong>Settings → Pages</strong> i dit GitHub-repository og vælg{' '}
+                    <strong>Source: GitHub Actions</strong> — så bygger og udgiver GitHub spillet
+                    automatisk ved hver synkronisering.
                   </li>
                   <li>
                     <strong>Indsamling af klassedata:</strong> Efter 10 minutters spil trykker hver
